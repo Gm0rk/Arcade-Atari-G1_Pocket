@@ -1,0 +1,22 @@
+# Quartus
+db/
+incremental_db/
+output_files/
+greybox_tmp/
+*.rbf
+*.rbf_r
+*.qws
+*.sof
+*.pof
+*.summary
+*.rpt
+*.qdf
+# simulation
+sim_pocket/sys/obj_*/
+sim_pocket/sys/T65_sim.v
+sim_pocket/**/obj_dir/
+# tools
+tools/__pycache__/
+tools/pocket_tools_gui.json
+# release
+release/
