@@ -6,7 +6,7 @@ tool reads a folder of MRAs, finds each game's files in your zips the way MiSTer
 by CRC, then by name), checks the MD5 the MRA gives, and writes one .rom per game, ready for a core's
 Assets/<platform>/common folder on the SD card.
 
-Needs Python 3.8+ and PyQt6 (pip install PyQt6). Settings are kept in pocket_rom_builder_settings.json beside
+Needs Python 3.9+ and PyQt6 (pip install PyQt6). Settings are kept in pocket_rom_builder_settings.json beside
 this file.
 """
 import hashlib
