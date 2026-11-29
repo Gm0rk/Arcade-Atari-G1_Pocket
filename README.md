@@ -1,6 +1,6 @@
 # Arcade-Atari-G1 for the Analogue Pocket (openFPGA)
 
-A port of [Gm0rk's MiSTer Atari G1 core](https://github.com/Gm0rk/Arcade-Atari-G1_MiSTer), to the Analogue Pocket, built on the openFPGA
+A port of [Gm0rk's MiSTer Atari G1 core](https://github.com/Gm0rk/Arcade-Atari-G1_MiSTer) to the Analogue Pocket, built on the openFPGA
 core template.
 
 > **AI disclosure:** this core was developed using AI, Gm0rk's MiSTer Atari G1 core, and MAME as a reference.
@@ -52,6 +52,6 @@ MAME), Pause when menu open, and Reset. The EEPROM (high scores) is saved when t
 
 The core is Gm0rk's Atari G1 core, GPL-3.0-or-later (`LICENSE`); MAME's Atari G1 drivers by Aaron
 Giles are its reference (no MAME code is compiled in). fx68k (Jorge Cwik), T65 (Daniel Wallner and
-others), JT51 and JT6295 (Jose Tejada) keep the licences in their own file headers. `src/fpga/apf/`
+others), JT51 and JT6295 (Jose Tejada) keep the licenses in their own file headers. `src/fpga/apf/`
 and `core_bridge_cmd.v` are Analogue's openFPGA framework from the core template, under the license
 in their own file headers. No ROM data is included.
