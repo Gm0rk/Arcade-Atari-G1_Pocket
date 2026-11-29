@@ -6,6 +6,15 @@ core template.
 > **AI disclosure:** this core was developed using AI, Gm0rk's MiSTer Atari G1 core, and MAME as a reference.
 > (Claude, by Anthropic - Opus 5.5 & Sonnet 5.5).
 
+## Games
+
+**Pit Fighter** (Atari Games, 1990): the supported game. Pocket core `Gm0rk.AtariG1_PitFight`,
+built from revision `AtariG1_PitFight`. Sets (MAME `pitfight.zip`): rev 9, rev 7 to rev 2,
+rev 1 (2 players), Japan rev 3 (2 players) and the bootleg. Up to three players.
+
+**Hydra:** can be built from this core (revision `AtariG1_Hydra`, Pocket core
+`Gm0rk.AtariG1_Hydra`), but is not supported.
+
 ## Layout
 
 | | |
