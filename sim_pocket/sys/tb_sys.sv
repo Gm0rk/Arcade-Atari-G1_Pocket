@@ -81,7 +81,7 @@ g1_pocket_dl #(.SLOT_HI(4'h1)) rom_dl (
 wire  [8:0] nv_addr;
 wire        nv_we;
 wire [31:0] nv_din, nv_dout, nv_rd_data;
-wire        opt_service, opt_pal_mame, opt_pause_menu, opt_status, opt_reset_tgl;
+wire        opt_service, opt_pause_menu, opt_status, opt_reset_tgl;
 wire  [1:0] opt_sens;
 
 pocket_nvram nvram (
@@ -89,7 +89,7 @@ pocket_nvram nvram (
 	.rd_data(nv_rd_data),
 	.nv_addr(nv_addr), .nv_we(nv_we), .nv_din(nv_din), .nv_dout(nv_dout),
 	.dt_addr(), .dt_wren(), .dt_data(), .dt_q(32'd0),
-	.svc_test(opt_service), .pal_mame(opt_pal_mame), .pause_menu(opt_pause_menu), .sens(opt_sens),
+	.svc_test(opt_service), .pause_menu(opt_pause_menu), .sens(opt_sens),
 	.status_box(opt_status), .reset_tgl(opt_reset_tgl)
 );
 assign bridge_rd_data = nv_rd_data;
@@ -114,7 +114,7 @@ g1_pocket #(.GAME(GAME), .STATUS_BOXES(STATUS_BOXES)) g1 (
 	.ldr_cfg({cfg0, cfg1, cfg2, cfg3, cfg4, cfg5, cfg6, cfg7, cfg8}),
 	.loading(rom_loading), .rom_loaded(rom_loaded), .hdr_bad(hdr_bad), .got_data(got_data),
 	.first_word(first_word), .fifo_overflow(fifo_overflow),
-	.opt_service(opt_service), .opt_pal_mame(opt_pal_mame), .opt_pause_menu(opt_pause_menu),
+	.opt_service(opt_service), .opt_pause_menu(opt_pause_menu),
 	.opt_sens(opt_sens), .opt_status(opt_status), .opt_reset_tgl(opt_reset_tgl),
 	.nv_clk(clk_74a), .nv_addr(nv_addr), .nv_we(nv_we), .nv_din(nv_din), .nv_dout(nv_dout), .nv_seen(nv_seen),
 	.cont1_key(cont1_key), .cont2_key(32'd0), .cont3_key(32'd0), .cont1_joy(32'h80808080), .cont1_trig(16'd0),
