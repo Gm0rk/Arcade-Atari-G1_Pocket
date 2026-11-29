@@ -484,7 +484,7 @@ core_bridge_cmd icb (
     wire            nv_we;
     wire    [31:0]  nv_din, nv_dout;
     // settings, in clk_74a (g1_pocket synchronises them)
-    wire            opt_service, opt_pal_mame, opt_pause_menu, opt_status, opt_reset_tgl;
+    wire            opt_service, opt_pause_menu, opt_status, opt_reset_tgl;
     wire     [1:0]  opt_sens;
 
 pocket_nvram nvram (
@@ -506,7 +506,6 @@ pocket_nvram nvram (
     .dt_q           ( datatable_q ),
 
     .svc_test       ( opt_service ),
-    .pal_mame       ( opt_pal_mame ),
     .pause_menu     ( opt_pause_menu ),
     .sens           ( opt_sens ),
     .status_box     ( opt_status ),
@@ -602,7 +601,6 @@ g1_pocket #(.GAME(G1_GAME), .STATUS_BOXES(G1_STATUS)) g1 (
     .fifo_overflow  ( fifo_overflow ),
 
     .opt_service    ( opt_service ),
-    .opt_pal_mame   ( opt_pal_mame ),
     .opt_pause_menu ( opt_pause_menu ),
     .opt_sens       ( opt_sens ),
     .opt_status     ( opt_status ),
