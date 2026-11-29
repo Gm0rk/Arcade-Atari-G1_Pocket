@@ -1,17 +1,10 @@
 # Arcade-Atari-G1 for the Analogue Pocket (openFPGA)
 
-A port of Gm0rk's MiSTer Atari G1 core (build 165) to the Analogue Pocket, built on the openFPGA
-core template and laid out as the T-Unit Pocket port: one Pocket core per game, each with its own
-name, platform, button labels and Core Settings, and **one Quartus revision per game**, so each
-game's bitstream is built on its own: **Pit Fighter** (rev 1-9, Japan rev 3, the bootleg) and
-**Hydra** (and its two prototypes).
+A port of Gm0rk's MiSTer Atari G1 core to the Analogue Pocket, built on the openFPGA
+core template.
 
-> **Status: v0.2.1. Not run on a Pocket yet.** v0.2.0's Pit Fighter build fits (40 % of the ALMs,
-> 283 of 308 M10K) and missed timing in one place, the audio averager (0.3 ns at slow 0 C); v0.2.1
-> pipelines it (not compiled). Both games' top levels lint clean, and a whole-system Verilator
-> simulation of each passes: the ROM file and the save through the bridge, the SDRAM's power-up and
-> boot self-test, a 68000 test program over the SRAM, the block RAM, the EEPROM and the inputs, and
-> Core Settings (`docs/SIM_RESULTS.md`). Read `docs/POCKET_PORT.md` first.
+> **AI disclosure:** this core was developed using AI, [Gm0rk's MiSTer Atari G1 core](https://github.com/Gm0rk/Arcade-Atari-G1_MiSTer), and MAME as a reference.
+> (Claude, by Anthropic - Opus 5.5 & Sonnet 5.5).
 
 ## Layout
 
@@ -45,21 +38,15 @@ game's bitstream is built on its own: **Pit Fighter** (rev 1-9, Japan rev 3, the
    copy over them.
 5. On the Pocket: openFPGA, Arcade, the game, then its `.rom` file.
 
-ROM zips are not included. The packer checks each image's md5 against the MRA.
+ROMs are not included. The packer checks each image's md5 against the MRA.
 
 ## Controls
 
 **Pit Fighter:** d-pad = move, A Punch, B Kick, X Jump, Start, Select = coin, L = pause.
 Controllers 1 to 3 on the dock are players 1 to 3.
 
-**Hydra:** d-pad (or a dock pad's left stick) = the yoke, A Left Trigger, B Right Trigger,
-X Left Thumb, Y Right Thumb, L Boost, R or Start = pedal (it starts a game), Select = coin;
-a dock pad's right stick up or right trigger = analog pedal, its L2 = pause.
-
 **Core Settings:** Service Mode (the test switch; the game restarts), Color Palette (Original or
-MAME), Pause when menu open, Reset, Analog Sensitivity (Hydra), Status Boxes (a status panel for a
-black screen: `docs/POCKET_PORT.md`, "Status Boxes"). The EEPROM (high scores, operator settings,
-Hydra's calibration) is saved per ROM file when the core is quit.
+MAME), Pause when menu open, and Reset. The EEPROM (high scores) ar saved the core is quit.
 
 ## Credits and licence
 
