@@ -1,0 +1,81 @@
+{
+    "interact": {
+        "magic": "APF_VER_1",
+        "variables": [
+            {
+                "name": "Service Mode",
+                "id": 1,
+                "type": "check",
+                "enabled": true,
+                "persist": false,
+                "writeonly": true,
+                "address": "0x40000000",
+                "defaultval": 0,
+                "value": 1,
+                "value_off": 0
+            },
+            {
+                "name": "Color Palette",
+                "id": 2,
+                "type": "list",
+                "enabled": true,
+                "persist": true,
+                "writeonly": true,
+                "address": "0x40000004",
+                "defaultval": 0,
+                "options": [
+                    { "value": "0x0", "name": "Original" },
+                    { "value": "0x1", "name": "MAME" }
+                ]
+            },
+            {
+                "name": "Pause when menu open",
+                "id": 3,
+                "type": "check",
+                "enabled": true,
+                "persist": true,
+                "writeonly": true,
+                "address": "0x40000008",
+                "defaultval": 0,
+                "value": 1,
+                "value_off": 0
+            },
+            {
+                "name": "Analog Sensitivity",
+                "id": 5,
+                "type": "list",
+                "enabled": true,
+                "persist": true,
+                "writeonly": true,
+                "address": "0x40000010",
+                "defaultval": 0,
+                "options": [
+                    { "value": "0x0", "name": "Medium" },
+                    { "value": "0x1", "name": "High" },
+                    { "value": "0x2", "name": "Low" }
+                ]
+            },
+            {
+                "name": "Status Boxes",
+                "id": 6,
+                "type": "check",
+                "enabled": true,
+                "persist": false,
+                "writeonly": true,
+                "address": "0x40000014",
+                "defaultval": 0,
+                "value": 1,
+                "value_off": 0
+            },
+            {
+                "name": "Reset",
+                "id": 4,
+                "type": "action",
+                "enabled": true,
+                "address": "0x4000000C",
+                "value": 1
+            }
+        ],
+        "messages": []
+    }
+}

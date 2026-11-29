@@ -1,0 +1,195 @@
+{
+  "name": "Gm0rk.AtariG1",
+  "fallback_image": "dist/platforms/_images/atari_g1.bin",
+  "cores": [
+    {
+      "source": ".",
+      "bitstream": "src/fpga/output_files/AtariG1_PitFight.rbf",
+      "icon": "dist/pitfight.bin",
+      "game_ids": [
+        1
+      ],
+      "patch": {
+        "core.json": {
+          "core": {
+            "metadata": {
+              "shortname": "AtariG1_PitFight",
+              "description": "Pit Fighter on the Atari G1 arcade hardware",
+              "author": "Gm0rk",
+              "platform_ids": [
+                "atari_g1"
+              ]
+            }
+          }
+        },
+        "input.json": {
+          "input": {
+            "magic": "APF_VER_1",
+            "controllers": [
+              {
+                "type": "default",
+                "mappings": [
+                  {
+                    "id": 0,
+                    "name": "Punch",
+                    "key": "pad_btn_a"
+                  },
+                  {
+                    "id": 1,
+                    "name": "Kick",
+                    "key": "pad_btn_b"
+                  },
+                  {
+                    "id": 2,
+                    "name": "Jump",
+                    "key": "pad_btn_x"
+                  },
+                  {
+                    "id": 3,
+                    "name": "Pause",
+                    "key": "pad_trig_l"
+                  },
+                  {
+                    "id": 4,
+                    "name": "Start",
+                    "key": "pad_btn_start"
+                  },
+                  {
+                    "id": 5,
+                    "name": "Coin",
+                    "key": "pad_btn_select"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "interact.json": {
+          "interact": {
+            "variables": {
+              "$keep": {
+                "name": [
+                  "Service Mode",
+                  "Color Palette",
+                  "Pause when menu open",
+                  "Status Boxes",
+                  "Reset"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "platform": {
+        "category": "Arcade",
+        "name": "Pit Fighter",
+        "year": 1990,
+        "manufacturer": "Atari Games"
+      },
+      "platform_image": "dist/platforms/_images/pitfight.bin"
+    },
+    {
+      "source": ".",
+      "bitstream": "src/fpga/output_files/AtariG1_PitFight.rbf",
+      "game_ids": [
+        0
+      ],
+      "patch": {
+        "core.json": {
+          "core": {
+            "metadata": {
+              "shortname": "AtariG1_Hydra",
+              "description": "Hydra on the Atari G1 arcade hardware",
+              "author": "Gm0rk",
+              "platform_ids": [
+                "atari_g1_hydra"
+              ]
+            }
+          }
+        },
+        "input.json": {
+          "input": {
+            "magic": "APF_VER_1",
+            "controllers": [
+              {
+                "type": "default",
+                "mappings": [
+                  {
+                    "id": 0,
+                    "name": "Left Trigger",
+                    "key": "pad_btn_a"
+                  },
+                  {
+                    "id": 1,
+                    "name": "Right Trigger",
+                    "key": "pad_btn_b"
+                  },
+                  {
+                    "id": 2,
+                    "name": "Left Thumb",
+                    "key": "pad_btn_x"
+                  },
+                  {
+                    "id": 3,
+                    "name": "Right Thumb",
+                    "key": "pad_btn_y"
+                  },
+                  {
+                    "id": 4,
+                    "name": "Boost",
+                    "key": "pad_trig_l"
+                  },
+                  {
+                    "id": 5,
+                    "name": "Pedal",
+                    "key": "pad_trig_r"
+                  },
+                  {
+                    "id": 6,
+                    "name": "Pedal (Start)",
+                    "key": "pad_btn_start"
+                  },
+                  {
+                    "id": 7,
+                    "name": "Coin",
+                    "key": "pad_btn_select"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "interact.json": {
+          "interact": {
+            "variables": {
+              "$keep": {
+                "name": [
+                  "Service Mode",
+                  "Color Palette",
+                  "Pause when menu open",
+                  "Analog Sensitivity",
+                  "Status Boxes",
+                  "Reset"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "platform": {
+        "category": "Arcade",
+        "name": "Hydra",
+        "year": 1990,
+        "manufacturer": "Atari Games"
+      },
+      "platform_image": "dist/platforms/_images/atari_g1_hydra.bin"
+    }
+  ],
+  "roms": {
+    "plugin": "tools/g1_rom_format.py"
+  },
+  "copy": [
+    "dist/assets"
+  ],
+  "zip_name": "{author}_{shortname}_{version}"
+}

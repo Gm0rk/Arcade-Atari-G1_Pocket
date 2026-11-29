@@ -1,0 +1,53 @@
+{
+    "_comment": "One Pocket core per game. make_release.py, pocket_rom_pack.py --release and pocket_release.json follow this table. Each core runs its own bitstream (bitstreams: the Quartus revision's name, output_files/<name>.rbf), has its own platform (its name in the openFPGA list, its Assets and Saves folders), its own button names (input.json, in the order of buttons) and only the Core Settings in interact (by name). game_ids: the game id in the ROM file's header (configuration byte 0: 0 Hydra, 1 Pit Fighter) that goes to this core. A platform picture in dist/platforms/_images/<platform>.bin is used if present, else placeholder_image; tools/make_images.py makes it from marquee (a .png) if that file is there, else a text picture.",
+    "author": "Gm0rk",
+    "category": "Arcade",
+    "manufacturer": "Atari Games",
+    "placeholder_image": "atari_g1.bin",
+    "bitstreams": {
+        "pitfight": "AtariG1_PitFight",
+        "hydra": "AtariG1_Hydra"
+    },
+    "cores": [
+        {
+            "shortname": "AtariG1_PitFight",
+            "name": "Pit Fighter",
+            "description": "Pit Fighter on the Atari G1 arcade hardware",
+            "platform": "atari_g1",
+            "marquee": "dist/pitfight_marquee.png",
+            "year": 1990,
+            "game_ids": [1],
+            "bitstream": "pitfight",
+            "interact": ["Service Mode", "Color Palette", "Pause when menu open", "Status Boxes", "Reset"],
+            "buttons": [
+                ["pad_btn_a", "Punch"],
+                ["pad_btn_b", "Kick"],
+                ["pad_btn_x", "Jump"],
+                ["pad_trig_l", "Pause"],
+                ["pad_btn_start", "Start"],
+                ["pad_btn_select", "Coin"]
+            ]
+        },
+        {
+            "shortname": "AtariG1_Hydra",
+            "name": "Hydra",
+            "description": "Hydra on the Atari G1 arcade hardware",
+            "platform": "atari_g1_hydra",
+            "marquee": "dist/hydra_marquee.png",
+            "year": 1990,
+            "game_ids": [0],
+            "bitstream": "hydra",
+            "interact": ["Service Mode", "Color Palette", "Pause when menu open", "Analog Sensitivity", "Status Boxes", "Reset"],
+            "buttons": [
+                ["pad_btn_a", "Left Trigger"],
+                ["pad_btn_b", "Right Trigger"],
+                ["pad_btn_x", "Left Thumb"],
+                ["pad_btn_y", "Right Thumb"],
+                ["pad_trig_l", "Boost"],
+                ["pad_trig_r", "Pedal"],
+                ["pad_btn_start", "Pedal (Start)"],
+                ["pad_btn_select", "Coin"]
+            ]
+        }
+    ]
+}

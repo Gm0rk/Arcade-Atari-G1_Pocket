@@ -1,0 +1,12 @@
+Atari G1
+
+Atari Games' G1 arcade board (1990): Pit Fighter and Hydra, each its own
+core. A port of the Arcade-Atari-G1 MiSTer core by Gm0rk. A game is loaded
+from one .rom file made from its MAME set with tools/pocket_rom_pack.py (or
+pocket_packager with tools/g1_rom_format.py). The EEPROM (settings and high
+scores) is saved per ROM file.
+
+Core Settings: Service Mode (the game's test menu; the game restarts),
+Color Palette (Original: the game board's colours; MAME), Pause when menu
+open, Analog Sensitivity (Hydra's yoke), Status Boxes (load and boot status,
+for a black screen), Reset.

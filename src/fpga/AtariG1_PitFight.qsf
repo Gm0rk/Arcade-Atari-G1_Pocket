@@ -1,0 +1,26 @@
+set_global_assignment -name TOP_LEVEL_ENTITY apf_top
+# --------------------------------------------------------------------------
+#
+# AtariG1_PitFight.qsf - Quartus revision: the Pit Fighter (1990) bitstream
+#
+# Project AtariG1.qpf has one revision per game. Each revision's .qsf only
+# names its game; everything else (device, pins, sources, settings) is in
+# atari_g1.tcl and pocket_pins.tcl, which every revision sources.
+#
+# Build: open AtariG1.qpf, pick this revision (Project > Revisions, or the
+# revision box in the toolbar) and compile; or from this folder:
+#     quartus_sh --flow compile AtariG1 -c AtariG1_PitFight
+# The bitstream is output_files/AtariG1_PitFight.rbf; the worst timing paths are
+# in output_files/AtariG1_PitFight.paths.txt.
+#
+# Do not add files through the Quartus IDE (it writes them here, for this
+# revision only): add them to atari_g1.tcl.
+#
+# --------------------------------------------------------------------------
+
+# the game: rtl/pocket/g1_pocket.sv GAME (src/fpga/core/core_top.v reads the macro)
+set_global_assignment -name VERILOG_MACRO "G1_GAME_PITFIGHT=1"
+
+source atari_g1.tcl
+
+set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
