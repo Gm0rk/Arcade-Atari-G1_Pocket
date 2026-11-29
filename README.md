@@ -23,7 +23,7 @@ rev 1 (2 players), Japan rev 3 (2 players) and the bootleg. Up to three players.
 | `dist/` | `games.json` (one entry per game core: name, platform, bitstream, button labels, Core Settings), platform pictures, the icon |
 | `src/fpga/` | Quartus project `AtariG1.qpf` (revisions `AtariG1_PitFight` and `AtariG1_Hydra`), `atari_g1.tcl` (the settings and files both share), `core/core_top.v`, the PLL, the SDC, Analogue's `apf/`, `build_all.bat`/`.sh`, `clean.bat` |
 | `rtl/` | the G1 core's RTL (MiSTer build 165; seven files changed for the Pocket, listed in `docs/POCKET_PORT.md`) |
-| `rtl/pocket/` | the Pocket glue: the system wrapper, the ROM loader, work RAM in the SRAM, the save slot and Core Settings, Status Boxes |
+| `rtl/pocket/` | the Pocket glue: the system wrapper, the ROM loader, work RAM in the SRAM, the save slot and Core Settings, Status Boxes (debug builds only) |
 | `tools/` | `make_release.py` (each game's core for the SD card), `pocket_rom_pack.py` (MRA + MAME zip -> `.rom`), `g1_rom_format.py` (the same for pocket_packager), `pocket_rom_builder/` (the Pocket ROM Builder app and its readme), `make_images.py`, `rbf_reverse.py` |
 | `pocket_release.json` | the release profile for pocket_packager |
 | `sim_pocket/` | lint, the whole-system simulation, the packer and release checks, the video timing check |
