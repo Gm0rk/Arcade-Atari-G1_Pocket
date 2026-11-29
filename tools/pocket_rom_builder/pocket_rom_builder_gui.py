@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Pocket ROM Builder: .rom files for Analogue Pocket cores, made from MAME / HBMAME zips by MiSTer MRA files.
+"""Pocket ROM Builder for the Atari G1 Pocket core: .rom files made from MAME zips by the core's MRA files.
 
 An MRA says how a game's ROM is laid out: which files, from which zips, in what order, interleaved how. This
 tool reads a folder of MRAs, finds each game's files in your zips the way MiSTer does (in the zips the MRA names,
-by CRC, then by name), checks the MD5 the MRA gives, and writes one .rom per game, ready for a core's
-Assets/<platform>/common folder on the SD card.
+by CRC, then by name), checks the MD5 the MRA gives, and writes one .rom per game in the layout the Atari G1
+core loads: a 4 KB "G1P1" header holding the game's settings (<rom index="1">), then its ROM image
+(<rom index="0">). Only Atari G1 MRAs are listed. By default the files go to Assets/<platform>/common under
+the output folder (the SD card's root): atari_g1 for Pit Fighter, atari_g1_hydra for Hydra.
 
 Needs Python 3.9+ and PyQt6 (pip install PyQt6). Settings are kept in pocket_rom_builder_settings.json beside
 this file.
@@ -13,7 +15,7 @@ import hashlib
 import html
 import json
 import os
-import re
+import struct
 import sys
 import threading
 import traceback
@@ -28,14 +30,48 @@ from PyQt6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboB
                              QMainWindow, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QSplitter,
                              QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
-APP = 'Pocket ROM Builder'
-VERSION = '1.0'
+APP = 'Pocket ROM Builder (Atari G1)'
+VERSION = '1.1'
 SETTINGS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pocket_rom_builder_settings.json')
 BAD_CHARS = '<>:"/\\|?*'
 GREEN, RED, ORANGE, GREY, BLUE = '#2e7d32', '#e53935', '#ef6c00', '#888888', '#1565c0'
-NAMINGS = (('name', 'Game name', 'Mortal Kombat II (rev L4.2).rom'), ('set', 'Set name', 'mk2.rom'),
-           ('mra', 'MRA file name', 'Mortal Kombat II (rev L4.2).rom'))
-FIELDS = ('core', 'setname', 'parent', 'name', 'year', 'manufacturer')
+NAMINGS = (('name', 'Game name', 'Pit Fighter (rev 9).rom'), ('set', 'Set name', 'pitfight.rom'),
+           ('mra', 'MRA file name', 'Pit Fighter (rev 9).rom'))
+FIELDS = ('platform', 'game', 'core', 'setname', 'parent', 'name', 'year', 'manufacturer')
+DEFAULT_PATTERN = 'Assets/{platform}/common'
+
+# ---- the Atari G1 core's file (rtl/pocket/g1_pocket_dl.sv): all words 32-bit big-endian
+#   0x0000  header, 4 KB: "G1P1", the image's length, the MRA's nine configuration bytes (<rom index="1">)
+#           from byte 8, zeros
+#   0x1000  the image (<rom index="0">), 0x390600 bytes for every set
+INDEXES = (0, 1)
+G1_MAGIC, G1_HEADER = 0x47315031, 0x1000      # "G1P1", 4 KB
+G1_GAMES = {0: ('Hydra', 'atari_g1_hydra'), 1: ('Pit Fighter', 'atari_g1')}   # game id (configuration byte 0)
+
+
+def g1_config(mra):
+    """The nine configuration bytes of an MRA's <rom index="1"> (written in the MRA), or None when it has none:
+    not an Atari G1 MRA."""
+    for rom in mra.findall('rom'):
+        if rom.get('index') == '1':
+            try:
+                b = bytes.fromhex(''.join(''.join(p.text or '' for p in rom.iter('part')).split()))
+            except ValueError:
+                return None
+            return b[:9] if len(b) >= 9 and b[0] in G1_GAMES else None
+    return None
+
+
+def g1_file(streams):
+    """The file the Atari G1 core loads: the 4 KB header, then the image."""
+    cfg, img = streams.get(1), streams[0]
+    if cfg is None or len(cfg) < 9:
+        raise ValueError('<rom index="1"> holds no configuration (9 bytes): not an Atari G1 MRA')
+    return (struct.pack('>II', G1_MAGIC, len(img)) + bytes(cfg[:9])).ljust(G1_HEADER, b'\0') + bytes(img)
+
+
+def g1_describe(cfg):
+    return '%s, Slapstic %d' % (G1_GAMES.get(cfg[0], ('game id %d' % cfg[0],))[0], cfg[1]) if cfg else ''
 
 
 # ================================================================ the engine (no Qt)
@@ -53,7 +89,7 @@ def pkey(path):
 
 
 def zip_key(name):
-    """A zip's name as the MRA gives it -> the file name looked up: 'roms/MK2' -> 'mk2.zip'."""
+    """A zip's name as the MRA gives it -> the file name looked up: 'roms/PITFIGHT' -> 'pitfight.zip'."""
     n = (name or '').strip().replace('\\', '/').split('/')[-1].lower()
     return '' if not n else n if n.endswith('.zip') else n + '.zip'
 
@@ -323,7 +359,7 @@ def read_mra(path):
     if hit and hit[0] == mt:
         return hit[1]
     info = {'name': '', 'setname': '', 'parent': '', 'core': '', 'year': '', 'manufacturer': '', 'root': None,
-            'error': ''}
+            'error': '', 'cfg': None, 'game': '', 'platform': ''}
     try:
         root = ET.parse(path).getroot()
         if root.tag != 'misterromdescription':
@@ -332,6 +368,9 @@ def read_mra(path):
                        ('year', 'year'), ('manufacturer', 'manufacturer')):
             info[k] = ' '.join((root.findtext(tag) or '').split())
         info['root'] = root
+        info['cfg'] = g1_config(root)
+        if info['cfg'] is not None:
+            info['game'], info['platform'] = G1_GAMES[info['cfg'][0]]
     except (ET.ParseError, ValueError, OSError) as e:
         info['error'] = str(e)
     info['name'] = info['name'] or os.path.splitext(os.path.basename(path))[0]
@@ -349,22 +388,6 @@ def find_mras(folder, subfolders):
     return out
 
 
-def parse_indexes(text):
-    """'0' / '0, 1' / '0-2' -> [0] / [0, 1] / [0, 1, 2]."""
-    out = []
-    for tok in re.split(r'[\s,;]+', (text or '').strip()):
-        if not tok:
-            continue
-        m = re.fullmatch(r'(\d+)\s*-\s*(\d+)', tok)
-        rng = range(int(m.group(1)), int(m.group(2)) + 1) if m else [int(tok)] if tok.isdigit() else None
-        if rng is None:
-            raise ValueError('ROM index: "%s" is not a number (use e.g. 0, or 0,1)' % tok)
-        out += [i for i in rng if i not in out]
-    if not out:
-        raise ValueError('ROM index: give at least one, e.g. 0')
-    return out
-
-
 def sub_folder(pattern, info):
     """The sub-folder pattern filled in for one game: 'Assets/{core}/common' -> 'Assets/jtcps1/common'."""
     vals = {k: clean_name(info.get(k) or '') or 'unknown' for k in FIELDS}
@@ -377,17 +400,13 @@ def sub_folder(pattern, info):
 
 
 def out_files(path, info, opts):
-    """[(file path, [indexes it holds])] a game builds into."""
+    """[(file path, [indexes it holds])] a game builds into: one file."""
     naming = opts['naming']
     stem = os.path.splitext(os.path.basename(path))[0]
     base = clean_name(info.get('setname') if naming == 'set' else info.get('name') if naming == 'name' else stem)
     base = base or clean_name(stem)
     folder = os.path.join(opts['out'], sub_folder(opts['pattern'], info))
-    ext = opts['ext']
-    idx = opts['indexes']
-    if len(idx) == 1 or opts['join']:
-        return [(os.path.join(folder, base + ext), idx)]
-    return [(os.path.join(folder, '%s.%d%s' % (base, i, ext)), [i]) for i in idx]
+    return [(os.path.join(folder, base + opts['ext']), list(INDEXES))]
 
 
 def write_file(path, data):
@@ -404,7 +423,7 @@ def scan_task(folder, subfolders, log, progress, cancel):
         raise ValueError('the MRA folder %s does not exist' % folder)
     paths = find_mras(folder, subfolders)
     log('reading %d MRA file%s in %s' % (len(paths), 's' * (len(paths) != 1), folder))
-    out, bad = {}, 0
+    out, bad, other = {}, 0, 0
     for n, p in enumerate(paths):
         if cancel.is_set():
             log('stopped')
@@ -415,9 +434,13 @@ def scan_task(folder, subfolders, log, progress, cancel):
         if info['root'] is None:
             bad += 1
             log('warning: %s: %s' % (os.path.relpath(p, folder), info['error']))
+        elif info['cfg'] is None:
+            other += 1                  # another core's MRA
+            continue
         out[p] = info
     progress(len(paths), len(paths))
-    log('%d game%s%s' % (len(out), 's' * (len(out) != 1), ', %d unreadable' % bad if bad else ''))
+    log('%d Atari G1 game%s%s%s' % (len(out), 's' * (len(out) != 1), ', %d unreadable' % bad if bad else '',
+                                    ', %d MRA%s for other cores left out' % (other, 's' * (other != 1)) if other else ''))
     return out
 
 
@@ -451,7 +474,7 @@ def check_state(rows, gone, lacks):
     """(state, text, tip) from check_game's result."""
     if lacks:
         return 'error', 'no rom index %s' % ', '.join(map(str, lacks)), \
-            'The MRA has no <rom index="%s">: change ROM index under Output.' % '", "'.join(map(str, lacks))
+            'The MRA has no <rom index="%s">: not an Atari G1 MRA.' % '", "'.join(map(str, lacks))
     miss = [r for r in rows if r['state'] != 'found']
     if not miss:
         n = len(rows)
@@ -492,13 +515,13 @@ def build_task(mras, inputs, subfolders, deep, opts, log, progress, cancel):
                 out[p] = ('skipped', 'already built', 'Skipped: %s exists.' % ', '.join(os.path.basename(f) for f, _ in files))
                 skipped += 1
                 continue
-            streams, warns = assemble(info['root'], src, opts['indexes'], strict=not opts['force_md5'])
+            streams, warns = assemble(info['root'], src, INDEXES, strict=not opts['force_md5'])
             for w in warns:
                 log('warning: %s: %s' % (info['name'], w))
             for f, idx in files:
-                data = b''.join(streams[i] for i in idx)
+                data = g1_file(streams)
                 write_file(f, data)
-                log('%s: %d bytes' % (os.path.relpath(f, opts['out']), len(data)))
+                log('%s: %d bytes (%s)' % (os.path.relpath(f, opts['out']), len(data), g1_describe(streams[1])))
             out[p] = ('built', 'built' + (' (md5 differs)' if warns else ''),
                       '\n'.join([os.path.relpath(f, opts['out']) for f, _ in files] + warns))
             built += 1
@@ -631,22 +654,22 @@ HELP = """<h3>How it works</h3>
 which files from which MAME zips, in what order, interleaved how. This tool follows those instructions to build
 the game's ROM as one file, the way MiSTer does when it loads the game.</p>
 <ol>
-<li><b>MRA folder</b>: a folder of .mra files: a core's own <i>mra</i> folder, or MiSTer's whole <i>_Arcade</i>
-folder (tick <i>Subfolders</i> to include <i>_alternatives</i>). The games are listed by core (the MRA's
-&lt;rbf&gt;).</li>
+<li><b>MRA folder</b>: the Atari G1 core's <i>mra</i> folder, or MiSTer's whole <i>_Arcade</i> folder (tick
+<i>Subfolders</i> to include <i>_alternatives</i>). Only Atari G1 MRAs are listed (Pit Fighter, Hydra).</li>
 <li><b>ROM folders</b>: your MAME and HBMAME zip folders (or single zips). Each game's files are looked for in the
-zips its MRA names (<i>mk2.zip|mk2r32.zip</i>), by CRC, then by name, as MiSTer does. Merged, split and non-merged
+zips its MRA names (<i>pitfight.zip</i>), by CRC, then by name, as MiSTer does. Merged, split and non-merged
 sets all work, as long as the MRA names the parent zip (they do). Only the zips a game names are opened, so
 pointing at a full MAME set is fine.</li>
 <li>Tick the games, then <b>Check Zips</b> to see which have every file (hover a status for what is missing),
 and <b>Build</b>. The MD5 the MRA gives is checked: a mismatch means a different version of a ROM file.</li>
 </ol>
-<p><b>Where the files go</b>: most Pocket arcade cores read their games from <i>Assets/&lt;platform&gt;/common</i>
-on the SD card. Point <i>Output folder</i> there (or at a folder you copy from), or set <i>Sub-folder</i> to e.g.
-<i>Assets/{core}/common</i> when building for several cores at once. Check the core's readme for the folder and
-the file names it expects.</p>
-<p><b>ROM index</b>: an MRA can hold several streams (&lt;rom index="0"&gt;, "1" ...). Most cores load index 0;
-some want others too: list them (0,1), one file each or joined into one.</p>
+<p><b>The file</b>: the layout the Atari G1 core loads: a 4 KB header (<i>G1P1</i>, the image's length and the
+game's nine settings bytes from the MRA's &lt;rom index="1"&gt;), then the ROM image (&lt;rom index="0"&gt;).
+The core rejects a file without the header. Any file name works.</p>
+<p><b>Where the files go</b>: the core reads its games from <i>Assets/atari_g1/common</i> on the SD card
+(Pit Fighter; Hydra, not supported: <i>Assets/atari_g1_hydra/common</i>). With the default <i>Sub-folder</i>,
+<i>Assets/{platform}/common</i>, point <i>Output folder</i> at the SD card's root (or a folder you copy from);
+with <i>Sub-folder</i> empty, at the game's folder itself.</p>
 """
 
 
@@ -769,27 +792,21 @@ class MainWindow(QMainWindow):
 
         # ---- output
         self.out = hint(PathField('dir', 'Output folder'), 'Output folder',
-                        'Where the .rom files go: e.g. the SD card\'s Assets/<platform>/common folder for the core, '
-                        'or a folder you copy from.')
+                        'Where the .rom files go: the SD card\'s root (or a folder you copy from), with the files '
+                        'in Assets/{platform}/common under it by the default Sub-folder.')
         self.out.changed.connect(lambda _: self.options_changed())
         self.pattern = hint(QLineEdit(), 'Sub-folder',
-                            'A folder inside the output folder for each game, from its MRA: %s. E.g. '
-                            'Assets/{core}/common when building for several cores. Empty: straight into the output '
-                            'folder.' % ', '.join('{%s}' % f for f in FIELDS))
-        self.pattern.setPlaceholderText('none (e.g. Assets/{core}/common)')
+                            'A folder inside the output folder for each game, from its MRA: %s. The default, '
+                            '%s, is the core\'s folder on the SD card ({platform}: atari_g1 for Pit Fighter, '
+                            'atari_g1_hydra for Hydra). Empty: straight into the output folder.'
+                            % (', '.join('{%s}' % f for f in FIELDS), DEFAULT_PATTERN))
+        self.pattern.setPlaceholderText('none: straight into the output folder')
         self.naming = hint(QComboBox(), 'File names', 'What each .rom file is named after.')
         for key, text, eg in NAMINGS:
             self.naming.addItem('%s (%s)' % (text, eg), key)
         self.ext = hint(QLineEdit('.rom'), 'Extension', 'The files\' extension (the core\'s data slot lists the ones it '
                                                         'accepts; most use .rom or .bin).')
         self.ext.setMaximumWidth(70)
-        self.indexes = hint(QLineEdit('0'), 'ROM index', 'Which of the MRA\'s <rom index="…"> streams to build. Most '
-                                                         'cores want 0; list more as 0,1.')
-        self.indexes.setMaximumWidth(70)
-        self.join = hint(QComboBox(), 'Several indexes', 'With more than one ROM index: a file for each '
-                                                         '(name.0.rom, name.1.rom), or one file holding them in order.')
-        self.join.addItem('One file each (name.0.rom, name.1.rom)', False)
-        self.join.addItem('Joined into one file, in order', True)
         self.skip = hint(QCheckBox('Skip games already built'), 'Skip games already built',
                          'Leave a game alone when its .rom is already in the output folder.')
         self.force = hint(QCheckBox('Build even if the MD5 differs'), 'Build even if the MD5 differs',
@@ -798,15 +815,13 @@ class MainWindow(QMainWindow):
         self.example = QLabel()
         self.example.setWordWrap(True)
         self.example.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        for w in (self.pattern, self.ext, self.indexes):
+        for w in (self.pattern, self.ext):
             w.textChanged.connect(lambda _: self.opts_timer.start())
-        for w in (self.naming, self.join):
-            w.currentIndexChanged.connect(lambda _: self.options_changed())
+        self.naming.currentIndexChanged.connect(lambda _: self.options_changed())
         self.opts_timer = QTimer(self)
         self.opts_timer.setSingleShot(True)
         self.opts_timer.setInterval(400)
         self.opts_timer.timeout.connect(self.options_changed)
-        self.indexes.textChanged.connect(self.indexes_changed)
         g_out = QGroupBox('Output')
         f = QGridLayout(g_out)
         f.addWidget(QLabel('Output folder:'), 0, 0)
@@ -817,17 +832,11 @@ class MainWindow(QMainWindow):
         f.addWidget(self.naming, 1, 3)
         f.addWidget(QLabel('Extension:'), 1, 4)
         f.addWidget(self.ext, 1, 5)
-        f.addWidget(QLabel('ROM index:'), 2, 0)
-        row = QHBoxLayout()
-        row.addWidget(self.indexes)
-        row.addWidget(self.join)
-        row.addStretch(1)
-        f.addLayout(row, 2, 1)
         row = QHBoxLayout()
         row.addWidget(self.skip)
         row.addWidget(self.force)
         row.addStretch(1)
-        f.addLayout(row, 2, 2, 1, 6)
+        f.addLayout(row, 2, 1, 1, 7)
         f.addWidget(self.example, 3, 0, 1, 8)
         f.setColumnStretch(1, 1)
 
@@ -920,8 +929,7 @@ class MainWindow(QMainWindow):
         if ext and not ext.startswith('.'):
             ext = '.' + ext
         return {'out': self.out.text(), 'pattern': self.pattern.text().strip(), 'naming': self.naming.currentData(),
-                'ext': ext, 'indexes': parse_indexes(self.indexes.text()), 'join': bool(self.join.currentData()),
-                'skip': self.skip.isChecked(), 'force_md5': self.force.isChecked()}
+                'ext': ext, 'skip': self.skip.isChecked(), 'force_md5': self.force.isChecked()}
 
     def folder_key(self):
         return pkey(self.mra_dir.text())
@@ -1209,21 +1217,16 @@ class MainWindow(QMainWindow):
         meta = ', '.join(x for x in (info.get('year'), info.get('manufacturer')) if x)
         if meta:
             lines.append(esc(meta))
-        lines.append('Set <b>%s</b>%s · core <b>%s</b>' % (esc(info.get('setname') or '?'),
-                                                            ' (parent %s)' % esc(info['parent']) if info.get('parent')
-                                                            else '', esc(info.get('core') or '?')))
+        lines.append('Set <b>%s</b>%s · %s' % (esc(info.get('setname') or '?'),
+                                                ' (parent %s)' % esc(info['parent']) if info.get('parent') else '',
+                                                esc(g1_describe(info.get('cfg')))))
         lines.append('<span style="color:%s">%s</span>' % (GREY, esc(os.path.relpath(p, self.mra_dir.text()))))
         if info['root'] is None:
             lines.append('<span style="color:%s">Can\'t read this MRA: %s</span>' % (RED, esc(info['error'])))
             self.d_head.setText('<br>'.join(lines))
             self.update_example(p)
             return
-        try:
-            idx = parse_indexes(self.indexes.text())
-        except ValueError as e:
-            lines.append('<span style="color:%s">%s</span>' % (RED, esc(e)))
-            self.d_head.setText('<br>'.join(lines))
-            return
+        idx = INDEXES
         zips = []
         for rom in info['root'].findall('rom'):
             if rom_index(rom) in idx:
@@ -1283,8 +1286,9 @@ class MainWindow(QMainWindow):
             p = next((q for q, i in self.games.items() if i['root'] is not None), None)
         info = self.games.get(p) if p else None
         if info is None:
-            info, p = {'name': 'Mortal Kombat II (rev L4.2)', 'setname': 'mk2', 'parent': '', 'core': 'MidwayYUnit',
-                       'year': '1993', 'manufacturer': 'Midway'}, 'Mortal Kombat II (rev L4.2).mra'
+            info, p = {'name': 'Pit Fighter (rev 9)', 'setname': 'pitfight', 'parent': '', 'core': 'Atari-G1',
+                       'year': '1990', 'manufacturer': 'Atari Games', 'game': 'Pit Fighter',
+                       'platform': 'atari_g1'}, 'Pit Fighter (rev 9).mra'
         try:
             files = out_files(p, info, dict(opts, out=opts['out'] or '<output folder>'))
         except ValueError as e:
@@ -1293,13 +1297,6 @@ class MainWindow(QMainWindow):
             return
         self.example.setText('Builds: ' + '   '.join(os.path.normpath(f) for f, _ in files))
         set_color(self.example, GREY if opts['out'] else ORANGE)
-
-    def indexes_changed(self, text):
-        try:
-            many = len(parse_indexes(text)) > 1
-        except ValueError:
-            many = False
-        self.join.setEnabled(many)
 
     def open_out(self):
         d = self.out.text()
@@ -1360,7 +1357,7 @@ class MainWindow(QMainWindow):
         if got:
             mras, opts = got
             self.start('Check Zips (%d game%s)' % (len(mras), 's' * (len(mras) != 1)), check_task, mras,
-                       self.zip_inputs(), self.zip_subdirs.isChecked(), self.deep.isChecked(), opts['indexes'],
+                       self.zip_inputs(), self.zip_subdirs.isChecked(), self.deep.isChecked(), INDEXES,
                        on_done=lambda r: self.done(r, self.state))
 
     def build(self):
@@ -1414,15 +1411,13 @@ class MainWindow(QMainWindow):
         for p in s.get('zips') or []:
             self.zips.addItem(p)
         self.out.set(s.get('out', ''), quiet=True)
-        for w, k in ((self.pattern, 'pattern'), (self.ext, 'ext'), (self.indexes, 'indexes')):
+        for w, k, default in ((self.pattern, 'pattern', DEFAULT_PATTERN), (self.ext, 'ext', '.rom')):
             w.blockSignals(True)
-            w.setText(s.get(k, w.text()))
+            w.setText(s.get(k, default))
             w.blockSignals(False)
-        for w, k, default in ((self.naming, 'naming', 'name'), (self.join, 'join', False)):
-            w.blockSignals(True)
-            w.setCurrentIndex(max(w.findData(s.get(k, default)), 0))
-            w.blockSignals(False)
-        self.indexes_changed(self.indexes.text())
+        self.naming.blockSignals(True)
+        self.naming.setCurrentIndex(max(self.naming.findData(s.get('naming', 'name')), 0))
+        self.naming.blockSignals(False)
         self.skip.setChecked(s.get('skip', False))
         self.force.setChecked(s.get('force_md5', False))
         for key, sp in (('hsplit', self.hsplit), ('vsplit', self.vsplit), ('columns', self.tree.header()),
@@ -1441,8 +1436,7 @@ class MainWindow(QMainWindow):
         b64 = lambda q: bytes(q.toBase64()).decode('ascii')
         s = {'mra_dir': self.mra_dir.text(), 'mra_subdirs': self.mra_subdirs.isChecked(), 'zips': self.zip_inputs(),
              'zip_subdirs': self.zip_subdirs.isChecked(), 'deep': self.deep.isChecked(), 'out': self.out.text(), 'pattern': self.pattern.text(),
-             'naming': self.naming.currentData(), 'ext': self.ext.text(), 'indexes': self.indexes.text(),
-             'join': bool(self.join.currentData()), 'skip': self.skip.isChecked(),
+             'naming': self.naming.currentData(), 'ext': self.ext.text(), 'skip': self.skip.isChecked(),
              'force_md5': self.force.isChecked(), 'ticks': {k: sorted(v) for k, v in self.ticks.items() if v},
              'hsplit': b64(self.hsplit.saveState()), 'vsplit': b64(self.vsplit.saveState()),
              'columns': b64(self.tree.header().saveState()), 'geometry': b64(self.saveGeometry())}
