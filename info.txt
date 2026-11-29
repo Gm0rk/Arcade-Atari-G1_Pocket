@@ -8,5 +8,4 @@ scores) is saved per ROM file.
 
 Core Settings: Service Mode (the game's test menu; the game restarts),
 Color Palette (Original: the game board's colours; MAME), Pause when menu
-open, Analog Sensitivity (Hydra's yoke), Status Boxes (load and boot status,
-for a black screen), Reset.
+open, Analog Sensitivity (Hydra's yoke), Reset.
