@@ -13,9 +13,9 @@
 //    configuration   the 9 MRA bytes come in the ROM file's header
 //    work RAM        $FF8000-$FFFFFF in the Pocket's SRAM (g1_sram.sv)
 //    EEPROM save     data slot 1, through the bridge (g1_eeprom.sv)
-//    OSD             Core Settings (pocket_nvram.sv): Service Mode, Color
-//                    Palette, Pause when menu open, Reset, Analog
-//                    Sensitivity, Status Boxes
+//    OSD             Core Settings (pocket_nvram.sv): Service Mode, Pause
+//                    when menu open, Reset, Analog Sensitivity, Status Boxes
+//                    (debug builds); the Original palette only
 //    controllers     the Pocket's (cont1-3_key, cont1_joy/trig)
 //    video / audio   to core_top.v (the scaler and the I2S output)
 //
@@ -66,7 +66,6 @@ module g1_pocket
 
     // ---- Core Settings (any clock; synchronised here) ----------------------
     input  wire         opt_service,
-    input  wire         opt_pal_mame,
     input  wire         opt_pause_menu,
     input  wire  [1:0]  opt_sens,
     input  wire         opt_status,
@@ -136,14 +135,13 @@ module g1_pocket
     //========================================================================
     //  Settings and host signals into clk_sys
     //========================================================================
-    logic [2:0] run_s, done_s, menu_s, svc_s, pal_s, pmenu_s, stat_s, rtg_s, nvs_s;
+    logic [2:0] run_s, done_s, menu_s, svc_s, pmenu_s, stat_s, rtg_s, nvs_s;
     logic [1:0] sens_q;
     always_ff @(posedge clk_sys) begin
         run_s   <= {run_s[1:0],   run_req};
         done_s  <= {done_s[1:0],  slots_complete};
         menu_s  <= {menu_s[1:0],  in_menu};
         svc_s   <= {svc_s[1:0],   opt_service};
-        pal_s   <= {pal_s[1:0],   opt_pal_mame};
         pmenu_s <= {pmenu_s[1:0], opt_pause_menu};
         stat_s  <= {stat_s[1:0],  opt_status};
         rtg_s   <= {rtg_s[1:0],   opt_reset_tgl};
@@ -951,7 +949,7 @@ module g1_pocket
     g1_palette u_palette
     (
         .clk       (clk_sys),
-        .curve_mame(pal_s[2]),
+        .curve_mame(1'b0),             // the Original palette only (the board's colours)
         .cpu_addr  (pal_addr),
         .cpu_din   (pal_din),
         .cpu_wr_hi (pal_wr_hi),
