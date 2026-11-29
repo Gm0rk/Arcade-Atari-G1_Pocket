@@ -1,7 +1,6 @@
 # Pit-Fighter (Atari-G1) for the Analogue Pocket (openFPGA)
 
-A port of [Gm0rk's MiSTer Atari G1 core](https://github.com/Gm0rk/Arcade-Atari-G1_MiSTer) to the Analogue Pocket, built on the openFPGA
-core template.
+A port of [Gm0rk's MiSTer Atari G1 core](https://github.com/Gm0rk/Arcade-Atari-G1_MiSTer) to the Analogue Pocket.
 
 > **AI disclosure:** this core was developed using AI, Gm0rk's MiSTer Atari G1 core, and MAME as a reference.
 > (Claude, by Anthropic - Opus 5.5 & Sonnet 5.5).
