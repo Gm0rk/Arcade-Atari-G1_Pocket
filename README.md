@@ -60,8 +60,8 @@ zips, and set the output folder to the SD card's root: the files go to `Assets/a
 **Pit Fighter:** d-pad = move, A Punch, B Kick, X Jump, Start, Select = coin, L = pause.
 Controllers 1 to 3 on the dock are players 1 to 3.
 
-**Core Settings:** Service Mode (the test switch; the game restarts), Color Palette (Original or
-MAME), Pause when menu open, and Reset. The EEPROM (high scores) is saved when the core is quit.
+**Core Settings:** Service Mode (the test switch; the game restarts), Pause when menu open, and
+Reset. The EEPROM (high scores) is saved when the core is quit.
 
 ## Credits and license
 
