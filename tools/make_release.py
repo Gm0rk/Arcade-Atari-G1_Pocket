@@ -9,7 +9,7 @@ revision of the same name (src/fpga/AtariG1.qpf: AtariG1_PitFight, AtariG1_Hydra
     make_release.py --cores AtariG1_Hydra     only some (comma separated)
     make_release.py --rbf AtariG1_Hydra=path/to/AtariG1_Hydra.rbf   a bitstream from elsewhere
     make_release.py --zip                     also one zip per core, Analogue's naming
-                                              (Gm0rk.AtariG1_PitFight_0.3.0_2026-11-29.zip)
+                                              (Gm0rk.AtariG1_PitFight_0.3.1_2026-11-29.zip)
     make_release.py --profile                 rewrite pocket_release.json (pocket_packager's
                                               profile) from dist/games.json
 
