@@ -1,6 +1,6 @@
 {
   "name": "Gm0rk.AtariG1",
-  "zip_name": "{name}_{version}",
+  "zip_name": "{author}_{shortname}_{version}",
   "fallback_image": "dist/platforms/_images/atari_g1.bin",
   "cores": [
     {
@@ -70,7 +70,6 @@
               "$keep": {
                 "name": [
                   "Service Mode",
-                  "Color Palette",
                   "Pause when menu open",
                   "Reset"
                 ]
@@ -85,7 +84,8 @@
         "year": 1990,
         "manufacturer": "Atari Games"
       },
-      "platform_image": "dist/platforms/_images/atari_g1.bin"
+      "platform_image": "dist/platforms/_images/pitfight.bin",
+      "icon": "dist/pitfight.bin"
     },
     {
       "source": ".",
@@ -164,7 +164,6 @@
               "$keep": {
                 "name": [
                   "Service Mode",
-                  "Color Palette",
                   "Pause when menu open",
                   "Analog Sensitivity",
                   "Reset"
@@ -188,5 +187,9 @@
   },
   "copy": [
     "dist/assets"
+  ],
+  "pc_tools": [
+    "tools/pocket_rom_builder/pocket_rom_builder_gui.py",
+    "tools/pocket_rom_builder/README.md"
   ]
 }
