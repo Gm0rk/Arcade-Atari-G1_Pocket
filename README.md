@@ -24,11 +24,10 @@ rev 1 (2 players), Japan rev 3 (2 players) and the bootleg. Up to three players.
 | `src/fpga/` | Quartus project `AtariG1.qpf` (revisions `AtariG1_PitFight` and `AtariG1_Hydra`), `atari_g1.tcl` (the settings and files both share), `core/core_top.v`, the PLL, the SDC, Analogue's `apf/`, `build_all.bat`/`.sh`, `clean.bat` |
 | `rtl/` | the G1 core's RTL (MiSTer build 165; seven files changed for the Pocket, listed in `docs/POCKET_PORT.md`) |
 | `rtl/pocket/` | the Pocket glue: the system wrapper, the ROM loader, work RAM in the SRAM, the save slot and Core Settings, Status Boxes |
-| `tools/` | `make_release.py` (each game's core for the SD card), `pocket_rom_pack.py` (MRA + MAME zip -> `.rom`), `g1_rom_format.py` (the same for pocket_packager), `make_images.py`, `rbf_reverse.py` |
+| `tools/` | `make_release.py` (each game's core for the SD card), `pocket_rom_pack.py` (MRA + MAME zip -> `.rom`), `g1_rom_format.py` (the same for pocket_packager), `pocket_rom_builder/` (the Pocket ROM Builder app and its readme), `make_images.py`, `rbf_reverse.py` |
 | `pocket_release.json` | the release profile for pocket_packager |
 | `sim_pocket/` | lint, the whole-system simulation, the packer and release checks, the video timing check |
 | `mra/` | the MRAs (used by the packer) |
-| `docs/` | `POCKET_PORT.md` (design, memory, clocks, Status Boxes, what to check), `SIM_RESULTS.md` |
 
 ## Build and install
 
@@ -48,6 +47,13 @@ rev 1 (2 players), Japan rev 3 (2 players) and the bootleg. Up to three players.
 5. On the Pocket: openFPGA, Arcade, the game, then its `.rom` file.
 
 ROMs are not included. The packer checks each image's md5 against the MRA.
+
+## Building ROM files with Pocket ROM Builder
+
+The `.rom` files can also be built with Pocket ROM Builder, `pocket_rom_builder_gui.py` in
+`tools/pocket_rom_builder` (its readme is in the same folder), a version made for this core: it lists
+only the Atari G1 MRAs and writes the core's file layout. Point it at the `mra` folder and your MAME
+zips, and set the output folder to the SD card's root: the files go to `Assets/atari_g1/common`.
 
 ## Controls
 
