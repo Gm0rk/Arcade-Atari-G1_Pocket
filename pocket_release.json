@@ -14,7 +14,7 @@
           "core": {
             "metadata": {
               "shortname": "AtariG1_PitFight",
-              "description": "Pit Fighter on the Atari G1 arcade hardware",
+              "description": "Pit-Fighter on the Atari G1 arcade hardware",
               "author": "Gm0rk",
               "platform_ids": [
                 "atari_g1"
@@ -80,7 +80,7 @@
       },
       "platform": {
         "category": "Arcade",
-        "name": "Pit Fighter",
+        "name": "Pit-Fighter",
         "year": 1990,
         "manufacturer": "Atari Games"
       },
