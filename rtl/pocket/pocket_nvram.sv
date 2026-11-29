@@ -29,7 +29,7 @@
 //    n = 0  Service Mode     the board's test switch (on while ticked); a
 //                            change also resets the game (the games read the
 //                            switch at boot), see reset_pulse
-//    n = 1  Color Palette    0 Original, 1 MAME
+//    n = 1  (reserved: was Color Palette; the Original palette is the only one)
 //    n = 2  Pause when menu open
 //    n = 3  Reset            any write resets the game (action)
 //    n = 4  Analog Sensitivity (Hydra)  0 Medium, 1 High, 2 Low
@@ -72,7 +72,6 @@ module pocket_nvram
 
 	// settings, in this clock (the board side synchronises them)
 	output reg        svc_test   = 1'b0,
-	output reg        pal_mame   = 1'b0,
 	output reg        pause_menu = 1'b0,
 	output reg  [1:0] sens       = 2'd0,
 	output reg        status_box = 1'b0,
@@ -93,7 +92,6 @@ reg [31:0] set_q;
 always @(*) begin
 	case (bridge_addr[4:2])
 		3'd0:    set_q = {31'd0, svc_test};
-		3'd1:    set_q = {31'd0, pal_mame};
 		3'd2:    set_q = {31'd0, pause_menu};
 		3'd4:    set_q = {30'd0, sens};
 		3'd5:    set_q = {31'd0, status_box};
@@ -113,7 +111,6 @@ always @(posedge clk)
 				if (svc_test != (bridge_wr_data != 32'd0)) reset_tgl <= ~reset_tgl;
 				svc_test <= (bridge_wr_data != 32'd0);
 			end
-			3'd1: pal_mame   <= (bridge_wr_data != 32'd0);
 			3'd2: pause_menu <= (bridge_wr_data != 32'd0);
 			3'd3: reset_tgl  <= ~reset_tgl;
 			3'd4: sens       <= (bridge_wr_data[1:0] == 2'd3) ? 2'd2 : bridge_wr_data[1:0];
