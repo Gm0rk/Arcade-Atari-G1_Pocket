@@ -11,6 +11,8 @@ cd "$(dirname "$0")/../.."
 S=sim_pocket/lint/stubs
 DEF="+define+G1_GAME_PITFIGHT=1"
 [ "$1" = "hydra" ] && DEF="+define+G1_GAME_HYDRA=1"
+# STATUS=1: a debug build, with the Status Boxes
+[ -n "$STATUS" ] && DEF="$DEF +define+G1_STATUS_BOXES=1"
 verilator --lint-only $DEF -Wall -Wno-fatal -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL -Wno-UNUSEDPARAM \
   -Wno-PINCONNECTEMPTY -Wno-BLKANDNBLK -Wno-TIMESCALEMOD -Wno-MULTIDRIVEN \
   -Irtl -Irtl/fx68k --top-module core_top \
