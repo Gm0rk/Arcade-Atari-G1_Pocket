@@ -14,6 +14,8 @@ OBJ=obj_$GAME
 # the self-test reads the first 32 KB (about half a minute)
 SELFTEST="+define+G1_SIM_SELFTEST_END=25'h8000"; FULLARG=""
 if [ -n "$FULL" ]; then OBJ=obj_${GAME}_full; SELFTEST=""; FULLARG=full; fi
+# STATUS=1: a debug build, with the Status Boxes (production has none)
+SB=0; if [ -n "$STATUS" ]; then SB=1; OBJ=${OBJ}_status; fi
 mkdir -p $OBJ
 # the JSA II's 6502 (rtl/t65, VHDL) as Verilog, for Verilator
 if [ ! -f T65_sim.v ]; then
@@ -35,7 +37,7 @@ if [ ! -x $OBJ/Vtb_sys ] || [ -n "$REBUILD" ]; then
 verilator --cc --exe --build -j 2 -O3 --x-assign fast --x-initial unique -Wno-fatal -Wno-lint -Wno-style \
   -Wno-BLKANDNBLK -Wno-UNOPTFLAT -Wno-MULTIDRIVEN -Wno-TIMESCALEMOD -Wno-INITIALDLY \
   +define+SDRAM_SIM +define+SRAM_SIM $SELFTEST \
-  -GGAME=$G --top-module tb_sys --Mdir $OBJ -I$ROOT/rtl -I$ROOT/rtl/fx68k \
+  -GGAME=$G -GSTATUS_BOXES=$SB --top-module tb_sys --Mdir $OBJ -I$ROOT/rtl -I$ROOT/rtl/fx68k \
   ../lint/stubs/altsyncram.v T65_sim.v \
   $ROOT/rtl/g1_pkg.sv $ROOT/rtl/fx68k/fx68k.sv $ROOT/rtl/fx68k/fx68kAlu.sv $ROOT/rtl/fx68k/uaddrPla.sv \
   $ROOT/rtl/cpu/*.sv $ROOT/rtl/board/*.sv $ROOT/rtl/video/*.sv $ROOT/rtl/video/mob/*.sv $ROOT/rtl/jsa2/*.sv $ROOT/rtl/mem/*.sv \
