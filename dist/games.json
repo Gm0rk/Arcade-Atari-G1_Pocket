@@ -18,7 +18,7 @@
             "year": 1990,
             "game_ids": [1],
             "bitstream": "pitfight",
-            "interact": ["Service Mode", "Color Palette", "Pause when menu open", "Reset"],
+            "interact": ["Service Mode", "Pause when menu open", "Reset"],
             "buttons": [
                 ["pad_btn_a", "Punch"],
                 ["pad_btn_b", "Kick"],
@@ -37,7 +37,7 @@
             "year": 1990,
             "game_ids": [0],
             "bitstream": "hydra",
-            "interact": ["Service Mode", "Color Palette", "Pause when menu open", "Analog Sensitivity", "Reset"],
+            "interact": ["Service Mode", "Pause when menu open", "Analog Sensitivity", "Reset"],
             "buttons": [
                 ["pad_btn_a", "Left Trigger"],
                 ["pad_btn_b", "Right Trigger"],
