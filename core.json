@@ -7,8 +7,8 @@
             "description": "Pit Fighter on the Atari G1 arcade hardware",
             "author": "Gm0rk",
             "url": "https://github.com/Gm0rk/Arcade-Atari-G1_MiSTer",
-            "version": "0.2.1",
-            "date_release": "2026-11-28"
+            "version": "0.3.0",
+            "date_release": "2026-11-29"
         },
         "framework": {
             "target_product": "Analogue Pocket",
