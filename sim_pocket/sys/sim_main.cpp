@@ -173,7 +173,8 @@ static void host_step()
         }
         break;
     case H_STATUS:
-        // Core Settings > Status Boxes on; one frame with the panel is dumped
+        // Core Settings > Status Boxes on; one frame is dumped (with the panel
+        // in a debug build, STATUS=1; production builds have none)
         bridge_write(0x40000014u, 1);
         opt_dump.insert(frame_no + 1);
         frames_at_done = frame_no;
