@@ -4,7 +4,7 @@
         "metadata": {
             "platform_ids": ["atari_g1"],
             "shortname": "AtariG1_PitFight",
-            "description": "Pit Fighter on the Atari G1 arcade hardware",
+            "description": "Pit-Fighter on the Atari G1 arcade hardware",
             "author": "Gm0rk",
             "url": "https://github.com/Gm0rk/arcade-atari-g1_pocket",
             "version": "0.3.1",
