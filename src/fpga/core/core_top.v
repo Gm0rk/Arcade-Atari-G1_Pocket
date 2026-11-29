@@ -305,12 +305,19 @@ assign vpll_feed = 1'bZ;
 // One game per bitstream, chosen by the Quartus revision's macro:
 //   AtariG1_Hydra     G1_GAME_HYDRA=1
 //   AtariG1_PitFight  G1_GAME_PITFIGHT=1
+// A debug build adds G1_STATUS_BOXES=1 (the Status Boxes); production builds
+// have none.
 //
 
 `ifdef G1_GAME_HYDRA
 localparam integer G1_GAME = 0;        // Hydra
 `else
 localparam integer G1_GAME = 1;        // Pit Fighter (G1_GAME_PITFIGHT; also with no macro)
+`endif
+`ifdef G1_STATUS_BOXES
+localparam integer G1_STATUS = 1;      // debug build: the Status Boxes
+`else
+localparam integer G1_STATUS = 0;      // production: no Status Boxes
 `endif
 
 // ---------------------------------------------------------------------------
@@ -573,7 +580,7 @@ g1_pocket_dl #(.SLOT_HI(4'h1)) rom_dl (
     wire            vid_de, vid_hs, vid_vs;
     wire signed [15:0] audio_sys;
 
-g1_pocket #(.GAME(G1_GAME)) g1 (
+g1_pocket #(.GAME(G1_GAME), .STATUS_BOXES(G1_STATUS)) g1 (
     .clk_sys        ( clk_sys ),
     .clk_ram        ( clk_ram ),
     .pll_locked     ( pll_core_locked_sys ),
