@@ -20,7 +20,7 @@ On Windows, if `pip` isn't on your PATH, use `py -m pip install PyQt6`.
 ## Running it
 
 ```
-python pocket_rom_builder.py
+python pocket_rom_builder_gui.py
 ```
 
 Settings, including your folders and which games are ticked, are saved in `pocket_rom_builder_settings.json` next to the script.
