@@ -11,7 +11,7 @@ core template.
 **Pit Fighter** (Atari Games, 1990): Pocket core `Gm0rk.AtariG1_PitFight`. Sets (MAME `pitfight.zip`): rev 9, rev 7 to rev 2,
 rev 1 (2 players), Japan rev 3 (2 players) and the bootleg.
 
-**Hydra:** can be built from this coreo but is not supported.
+**Hydra:** can be built from this core but is not supported.
 
 ## Layout
 
