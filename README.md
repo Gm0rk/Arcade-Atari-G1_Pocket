@@ -1,6 +1,6 @@
 # Arcade-Atari-G1 for the Analogue Pocket (openFPGA)
 
-A port of [Gm0rk's MiSTer Atari G1 core](https://github.com/Gm0rk/Arcade-Atari-G1_MiSTer) to the Analogue Pocket, built on the openFPGA
+A port of [Gm0rk's MiSTer Atari G1 core](https://github.com/Gm0rk/Arcade-Atari-G1_MiSTer), to the Analogue Pocket, built on the openFPGA
 core template.
 
 > **AI disclosure:** this core was developed using AI, Gm0rk's MiSTer Atari G1 core, and MAME as a reference.
@@ -46,9 +46,9 @@ ROMs are not included. The packer checks each image's md5 against the MRA.
 Controllers 1 to 3 on the dock are players 1 to 3.
 
 **Core Settings:** Service Mode (the test switch; the game restarts), Color Palette (Original or
-MAME), Pause when menu open, and Reset. The EEPROM (high scores) ar saved the core is quit.
+MAME), Pause when menu open, and Reset. The EEPROM (high scores) is saved when the core is quit.
 
-## Credits and licence
+## Credits and license
 
 The core is Gm0rk's Atari G1 core, GPL-3.0-or-later (`LICENSE`); MAME's Atari G1 drivers by Aaron
 Giles are its reference (no MAME code is compiled in). fx68k (Jorge Cwik), T65 (Daniel Wallner and
