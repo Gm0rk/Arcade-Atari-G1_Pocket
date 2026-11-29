@@ -39,7 +39,9 @@
 module g1_pocket
     import g1_pkg::*;
 #(
-    parameter int GAME = 1                 // 0 Hydra, 1 Pit Fighter
+    parameter int GAME = 1,                // 0 Hydra, 1 Pit Fighter
+    parameter int STATUS_BOXES = 0         // 1: the Status Boxes (debug builds); 0: none, and synthesis
+                                           // drops the panel and its diagnostics (production)
 )(
     input  wire         clk_sys,
     input  wire         clk_ram,
@@ -965,7 +967,7 @@ module g1_pocket
     //========================================================================
     //  The picture: the board's, or black frames with the board's timing
     //  while it is held in reset (so the scaler stays locked), with the
-    //  Status Boxes on top when asked for
+    //  Status Boxes on top when asked for (debug builds: STATUS_BOXES)
     //========================================================================
     // A free-running pixel enable and raster for the frames sent while the
     // board is held (g1_ce's enables stop in reset).
@@ -1013,15 +1015,18 @@ module g1_pocket
 
     assign ce_pix = held ? ce_idl : ce_pix_b;
 
-    // Status Boxes: on when asked for (Core Settings), and by themselves once
-    // the board has been held for 3 s after the host released the core (a load
-    // or boot that never ends: the Pocket shows its own screen while it loads
-    // the slots; after the release the SDRAM self-test takes about 0.6 s).
+    // Status Boxes (debug builds only, STATUS_BOXES = 1): on when asked for
+    // (Core Settings), and by themselves once the board has been held for 3 s
+    // after the host released the core (a load or boot that never ends: the
+    // Pocket shows its own screen while it loads the slots; after the release
+    // the SDRAM self-test takes about 0.6 s). With STATUS_BOXES = 0 the panel is
+    // never selected, so the panel and everything below that only feeds it are
+    // removed by synthesis.
     logic [7:0] held_frames = 8'd0;
     always_ff @(posedge clk_sys)
         if (!held || !run_s[2]) held_frames <= 8'd0;
         else if (idl_frame && held_frames != 8'd180) held_frames <= held_frames + 8'd1;
-    wire show_status = stat_s[2] || (held && held_frames == 8'd180);
+    wire show_status = (STATUS_BOXES != 0) && (stat_s[2] || (held && held_frames == 8'd180));
 
     // ---- what the boxes show (docs/POCKET_PORT.md, "Status Boxes") ----
     // per-frame activity, and the 68000's address at the start of the frame
