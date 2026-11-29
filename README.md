@@ -48,7 +48,7 @@ rev 1 (2 players), Japan rev 3 (2 players) and the bootleg. Up to three players.
 
 ROMs are not included. The packer checks each image's md5 against the MRA.
 
-## Building ROM files with Pocket ROM Builder
+## Building ROM files with "Pocket ROM Builder"
 
 The `.rom` files can also be built with Pocket ROM Builder, `pocket_rom_builder_gui.py` in
 `tools/pocket_rom_builder` (its readme is in the same folder), a version made for this core: it lists
