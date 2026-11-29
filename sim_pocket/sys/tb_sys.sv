@@ -17,7 +17,8 @@
 
 module tb_sys
 #(
-	parameter GAME = 1
+	parameter GAME = 1,
+	parameter STATUS_BOXES = 0
 )
 (
 	input             clk_74a,
@@ -106,7 +107,7 @@ wire [16:0] sram_a;
 wire [15:0] sram_q, sram_d;
 wire        sram_dq_oe, sram_oe_n, sram_we_n, sram_ub_n, sram_lb_n;
 
-g1_pocket #(.GAME(GAME)) g1 (
+g1_pocket #(.GAME(GAME), .STATUS_BOXES(STATUS_BOXES)) g1 (
 	.clk_sys(clk_sys), .clk_ram(clk_ram), .pll_locked(locked_sys),
 	.run_req(run_req), .slots_complete(slots_complete), .in_menu(in_menu),
 	.ldr_addr(ldr_addr), .ldr_din(ldr_din), .ldr_we(ldr_we), .ldr_ack(ldr_ack),
