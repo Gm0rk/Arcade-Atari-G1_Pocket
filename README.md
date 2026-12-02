@@ -1,4 +1,4 @@
-# Pit-Fighter (Atari-G1) for the Analogue Pocket (openFPGA)
+# Pit-Fighter (Atari-G1) for the Analogue Pocket
 
 <img src="https://github.com/Gm0rk/arcade-atari-g1_pocket/blob/main/images/pitfight.png" alt="Pit-Fighter">
 
