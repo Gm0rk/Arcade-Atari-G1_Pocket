@@ -1,5 +1,7 @@
 # Pit-Fighter (Atari-G1) for the Analogue Pocket (openFPGA)
 
+<img src="https://github.com/Gm0rk/arcade-atari-g1_pocket/blob/main/images/pitfight.png" alt="Pit-Fighter">
+
 A port of [Gm0rk's MiSTer Atari G1 core](https://github.com/Gm0rk/Arcade-Atari-G1_MiSTer) to the Analogue Pocket.
 
 > **AI disclosure:** this core was developed using AI, Gm0rk's MiSTer Atari G1 core, and MAME as a reference.
@@ -10,7 +12,11 @@ A port of [Gm0rk's MiSTer Atari G1 core](https://github.com/Gm0rk/Arcade-Atari-G
 **Pit Fighter** (Atari Games, 1990): Pocket core `Gm0rk.AtariG1_PitFight`. Sets (MAME `pitfight.zip`): rev 9, rev 7 to rev 2,
 rev 1 (2 players), Japan rev 3 (2 players) and the bootleg.
 
-**Hydra:** can be built from this core but is not supported.
+<img src="https://github.com/Gm0rk/arcade-atari-g1_pocket/blob/main/images/Pit_Fighter.png" width="600" alt="Pit-Fighter title screen">
+<img src="https://github.com/Gm0rk/arcade-atari-g1_pocket/blob/main/images/Pit_Fighter2.png" width="600" alt="Pit-Fighter title screen">
+
+
+**Hydra** can be built but it's not supported.
 
 ## Layout
 
