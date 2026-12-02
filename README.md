@@ -54,7 +54,8 @@ ROMs are not included. The packer checks each image's md5 against the MRA.
 ## Building ROM files with "Pocket ROM Builder"
 
 The `.rom` files can be built with "Pocket ROM Builder", `(pocket_rom_builder_gui.py)` in
-`tools/pocket_rom_builder`.
+[`tools/pocket_rom_builder`](tools/pocket_rom_builder). See its
+[readme](tools/pocket_rom_builder/README.md) for how to use it.
 
 ## Controls
 
