@@ -1,19 +1,16 @@
-# Arcade-Atari-G1 for the Analogue Pocket (openFPGA)
+# Pit-Fighter (Atari-G1) for the Analogue Pocket (openFPGA)
 
-A port of [Gm0rk's MiSTer Atari G1 core](https://github.com/Gm0rk/Arcade-Atari-G1_MiSTer) to the Analogue Pocket, built on the openFPGA
-core template.
+A port of [Gm0rk's MiSTer Atari G1 core](https://github.com/Gm0rk/Arcade-Atari-G1_MiSTer) to the Analogue Pocket.
 
 > **AI disclosure:** this core was developed using AI, Gm0rk's MiSTer Atari G1 core, and MAME as a reference.
 > (Claude, by Anthropic - Opus 5.5 & Sonnet 5.5).
 
 ## Games
 
-**Pit Fighter** (Atari Games, 1990): the supported game. Pocket core `Gm0rk.AtariG1_PitFight`,
-built from revision `AtariG1_PitFight`. Sets (MAME `pitfight.zip`): rev 9, rev 7 to rev 2,
-rev 1 (2 players), Japan rev 3 (2 players) and the bootleg. Up to three players.
+**Pit Fighter** (Atari Games, 1990): Pocket core `Gm0rk.AtariG1_PitFight`. Sets (MAME `pitfight.zip`): rev 9, rev 7 to rev 2,
+rev 1 (2 players), Japan rev 3 (2 players) and the bootleg.
 
-**Hydra:** can be built from this core (revision `AtariG1_Hydra`, Pocket core
-`Gm0rk.AtariG1_Hydra`), but is not supported.
+**Hydra:** can be built from this core but is not supported.
 
 ## Layout
 
@@ -48,24 +45,21 @@ rev 1 (2 players), Japan rev 3 (2 players) and the bootleg. Up to three players.
 
 ROMs are not included. The packer checks each image's md5 against the MRA.
 
-## Building ROM files with Pocket ROM Builder
+## Building ROM files with "Pocket ROM Builder"
 
-The `.rom` files can also be built with Pocket ROM Builder, `pocket_rom_builder_gui.py` in
-`tools/pocket_rom_builder` (its readme is in the same folder), a version made for this core: it lists
-only the Atari G1 MRAs and writes the core's file layout. Point it at the `mra` folder and your MAME
-zips, and set the output folder to the SD card's root: the files go to `Assets/atari_g1/common`.
+The `.rom` files can be built with "Pocket ROM Builder", `(pocket_rom_builder_gui.py)` in
+`tools/pocket_rom_builder`.
 
 ## Controls
 
 **Pit Fighter:** d-pad = move, A Punch, B Kick, X Jump, Start, Select = coin, L = pause.
-Controllers 1 to 3 on the dock are players 1 to 3.
 
 **Core Settings:** Service Mode (the test switch; the game restarts), Pause when menu open, and
 Reset. The EEPROM (high scores) is saved when the core is quit.
 
 ## Credits and license
 
-The core is Gm0rk's Atari G1 core, GPL-3.0-or-later (`LICENSE`); MAME's Atari G1 drivers by Aaron
+The core is ported from Gm0rk's Atari G1 MiSTer core, GPL-3.0-or-later (`LICENSE`); MAME's Atari G1 drivers by Aaron
 Giles are its reference (no MAME code is compiled in). fx68k (Jorge Cwik), T65 (Daniel Wallner and
 others), JT51 and JT6295 (Jose Tejada) keep the licenses in their own file headers. `src/fpga/apf/`
 and `core_bridge_cmd.v` are Analogue's openFPGA framework from the core template, under the license
