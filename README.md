@@ -2,72 +2,71 @@
 
 <img src="https://github.com/Gm0rk/arcade-atari-g1_pocket/blob/main/images/pitfight.png" alt="Pit-Fighter">
 
-A port of [Gm0rk's MiSTer Atari G1 core](https://github.com/Gm0rk/Arcade-Atari-G1_MiSTer) to the Analogue Pocket.
-
 > **AI disclosure:** this core was developed using AI, Gm0rk's MiSTer Atari G1 core, and MAME as a reference.
 > (Claude, by Anthropic - Opus 5.5 & Sonnet 5.5).
 
+A port of [Gm0rk's MiSTer Atari G1 core](https://github.com/Gm0rk/Arcade-Atari-G1_MiSTer) to the Analogue Pocket.
+**Pit Fighter**.
+
 ## Games
 
-**Pit Fighter** (Atari Games, 1990): Pocket core `Gm0rk.AtariG1_PitFight`. Sets (MAME `pitfight.zip`): rev 9, rev 7 to rev 2,
-rev 1 (2 players), Japan rev 3 (2 players) and the bootleg.
-
-<img src="https://github.com/Gm0rk/arcade-atari-g1_pocket/blob/main/images/Pit_Fighter.png" width="600" alt="Pit-Fighter title screen">
-<img src="https://github.com/Gm0rk/arcade-atari-g1_pocket/blob/main/images/Pit_Fighter2.png" width="600" alt="Pit-Fighter title screen">
+| Game | Pocket core | Sets | Title Screen | Gameplay |
+|---|---|---|---|---|
+| Pit Fighter (Atari Games, 1990) | `Gm0rk.AtariG1_PitFight` | pitfight | <img src="https://github.com/Gm0rk/arcade-atari-g1_pocket/blob/main/images/Pit_Fighter.png" width="400" alt="Pit-Fighter title screen"> | <img src="https://github.com/Gm0rk/arcade-atari-g1_pocket/blob/main/images/Pit_Fighter2.png" width="400" alt="Pit-Fighter gameplay"> |
 
 
-**Hydra** can be built but it's not supported.
+> **Note:** Hydra can be built (revision `AtariG1_Hydra`) but is not supported.
 
 ## Layout
 
 | | |
 |---|---|
-| `core.json`, `data.json`, `video.json`, `audio.json`, `input.json`, `interact.json`, `variants.json`, `info.txt` | openFPGA definition files (`make_release.py` writes `core.json`, `input.json` and `interact.json` for each game) |
-| `dist/` | `games.json` (one entry per game core: name, platform, bitstream, button labels, Core Settings), platform pictures, the icon |
-| `src/fpga/` | Quartus project `AtariG1.qpf` (revisions `AtariG1_PitFight` and `AtariG1_Hydra`), `atari_g1.tcl` (the settings and files both share), `core/core_top.v`, the PLL, the SDC, Analogue's `apf/`, `build_all.bat`/`.sh`, `clean.bat` |
+| `core.json`, `data.json`, `video.json`, `audio.json`, `input.json`, `interact.json`, `variants.json`, `info.txt` | openFPGA definition files (`make_release.py` fills in `core.json`, `input.json` and `interact.json` for each game) |
+| `dist/` | `games.json` (one entry per core: name, platform, bitstream, button labels, Core Settings), platform images, the icon |
+| `pocket_release.json` | the Pocket release packager's profile (made from `dist/games.json` by `make_release.py --profile`), with `tools/g1_rom_format.py` |
+| `src/fpga/` | Quartus project `AtariG1.qpf`: revisions `AtariG1_PitFight` and `AtariG1_Hydra`; `atari_g1.tcl` (the settings and files both share), `core/core_top.v`, the PLL, the SDC, Analogue's `apf/` framework, `build_all.bat`/`.sh`, `clean.bat` |
 | `rtl/` | the G1 core's RTL (MiSTer build 165; seven files changed for the Pocket, listed in `docs/POCKET_PORT.md`) |
 | `rtl/pocket/` | the Pocket glue: the system wrapper, the ROM loader, work RAM in the SRAM, the save slot and Core Settings, Status Boxes (debug builds only) |
-| `tools/` | `make_release.py` (each game's core for the SD card), `pocket_rom_pack.py` (MRA + MAME zip -> `.rom`), `g1_rom_format.py` (the same for pocket_packager), `pocket_rom_builder/` (the Pocket ROM Builder app and its readme), `make_images.py`, `rbf_reverse.py` |
-| `pocket_release.json` | the release profile for pocket_packager |
+| `tools/` | `make_release.py` (each core), `pocket_rom_pack.py` (MRA + MAME zip -> `.rom`), `g1_rom_format.py`, `pocket_rom_builder/` (the Pocket ROM Builder app and its readme), `rbf_reverse.py`, `make_images.py` |
 | `sim_pocket/` | lint, the whole-system simulation, the packer and release checks, the video timing check |
 | `mra/` | the MRAs (used by the packer) |
 
 ## Build and install
 
-1. Quartus Prime Lite 18.1: open `src/fpga/AtariG1.qpf`, pick revision `AtariG1_PitFight` or
-   `AtariG1_Hydra` (Project > Revisions, or the box in the toolbar) and compile. Both:
-   `src/fpga/build_all.bat`. One from the command line:
-   `quartus_sh --flow compile AtariG1 -c AtariG1_Hydra` (in `src/fpga`).
-2. `python tools/make_release.py` (picks up `src/fpga/output_files/<revision>.rbf`;
-   `--cores AtariG1_Hydra` for one game, `--zip` for zips), or pocket_packager with
-   `pocket_release.json`.
-3. ROM files from the MAME zips (`pitfight.zip`, `hydra.zip`):
-   `python tools/pocket_rom_pack.py --all mra --zips <MAME roms folder> --release release`,
-   or `--mra "mra/Hydra.mra"` for one set.
+1. Quartus Prime Lite 18.1: open `src/fpga/AtariG1.qpf` and compile the revision
+   (Project > Revisions): `AtariG1_PitFight`. It writes `src/fpga/output_files/AtariG1_PitFight.rbf`
+   (`src/fpga/build_all.bat` compiles both revisions).
+2. `python tools/make_release.py --out release` lays out every core whose `.rbf` is there
+   (`--cores AtariG1_PitFight` for some only, `--zip` for zips), or use the Pocket release packager
+   with `pocket_release.json`.
+3. A ROM file for each set, into the core's `Assets/atari_g1/common/`, for example
+   `python tools/pocket_rom_pack.py --mra "mra/Pit Fighter (rev 9).mra" --zips <MAME roms folder> --release release`
+   (`--all mra` for every set).
 4. Copy `Cores`, `Platforms` and `Assets` from `release/` onto the root of the Pocket's SD card.
-   The Pit Fighter core keeps the earlier port's names, so its folders and `.rom` files carry over:
-   copy over them.
-5. On the Pocket: openFPGA, Arcade, the game, then its `.rom` file.
+5. On the Pocket: openFPGA, Arcade, Pit Fighter, then its `.rom` file.
 
-ROMs are not included. The packer checks each image's md5 against the MRA.
+ROM zips are not included. The packer checks the image's md5 against the MRA.
 
 ## Building ROM files with "Pocket ROM Builder"
 
-The `.rom` files can be built with "Pocket ROM Builder", `(pocket_rom_builder_gui.py)` in
-[`tools/pocket_rom_builder`](tools/pocket_rom_builder). See its
-[readme](tools/pocket_rom_builder/README.md) for how to use it.
-
-## Controls
-
-**Pit Fighter:** d-pad = move, A Punch, B Kick, X Jump, Start, Select = coin, L = pause.
-
-**Core Settings:** Service Mode (the test switch; the game restarts), Pause when menu open, and
-Reset. The EEPROM (high scores) is saved when the core is quit.
+The `.rom` files can also be built with "Pocket ROM Builder",
+[`pocket_rom_builder_gui.py`](tools/pocket_rom_builder/pocket_rom_builder_gui.py) in
+[`tools/pocket_rom_builder`](tools/pocket_rom_builder): a window where you pick the MRA folder and
+your MAME zips, tick the games and build. This version is made for the G1 core and writes its file
+layout. How to use it: [its readme](tools/pocket_rom_builder/README.md).
 
 ## Credits and license
 
-The core is ported from Gm0rk's Atari G1 MiSTer core, GPL-3.0-or-later (`LICENSE`); MAME's Atari G1 drivers by Aaron
-Giles are its reference (no MAME code is compiled in). fx68k (Jorge Cwik), T65 (Daniel Wallner and
-others), JT51 and JT6295 (Jose Tejada) keep the licenses in their own file headers. `src/fpga/apf/`
-and `core_bridge_cmd.v` are Analogue's openFPGA framework from the core template, under the license
-in their own file headers. No ROM data is included.
+- [MAME](https://www.mamedev.org/), the reference for the hardware's behaviour (`atarig1.cpp`
+  and the files the MiSTer core lists): Aaron Giles. No MAME code is compiled into the core.
+- [fx68k](https://github.com/ijor/fx68k): Jorge Cwik (the 68000)
+- T65: Daniel Wallner, Mike Johnson, Wolfgang Scherr and Morten Leikvoll (the JSA II's 6502)
+- [JT51 and JT6295](https://github.com/jotego): Jose Tejada (jotego) (the YM2151 and OKI6295)
+- [openFPGA core template](https://github.com/open-fpga/core-template): Analogue
+
+The core is released under the GNU General Public License v3.0 or later (`LICENSE`). fx68k, T65,
+JT51 and JT6295 keep their own licenses and authorship. `src/fpga/apf/` and `core_bridge_cmd.v` are
+Analogue's openFPGA framework from the core template and stay under the license in their own file
+headers.
+
+No ROM data is included or distributed.
